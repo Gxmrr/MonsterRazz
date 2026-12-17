@@ -1,6 +1,6 @@
 # Monster Razz ! Liquid Chrome
 
-**[Watch the interactive film ↗](https://gxmrr.github.io/MonsterRazz/)**
+**[Watch the interactive film](https://gxmrr.github.io/MonsterRazz/)**
 
 A scroll-controlled product film for Monster Energy Ultra Red White & Blue Razz. Turn the can through 360°, follow the tab as it lifts, then watch the drink pour into the glass. Scroll back to replay any moment.
 
