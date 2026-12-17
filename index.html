@@ -5,11 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060911">
 <title>Monster Energy Ultra — Red White &amp; Blue Razz</title>
-<meta name="description" content="Monster Energy Ultra Red White &amp; Blue Razz. Scroll to turn the can, lift the tab and follow the pour.">
+<meta name="description" content="Monster Energy Ultra Red White &amp; Blue Razz. Scroll to turn the can, lift the tab and follow the pour. Keep scrolling to explore the can in close-up.">
 <link rel="icon" href="claw.svg">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="encore.css?v=6c47f58fc4">
 </head>
 <body>
+<header>
+    <button class="brand" aria-label="Monster Energy. Back to the start"><img src="monster.svg" alt=""></button>
+    <div class="tools">
+      <button id="info" aria-haspopup="dialog" aria-controls="product">Product details <svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+      <button id="expand" class="icon" aria-label="Full screen" title="Full screen" hidden><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+    </div>
+  </header>
 <main id="stage" aria-describedby="description">
   <div id="frame">
     <picture id="still">
@@ -19,13 +27,6 @@
     <canvas id="screen" aria-hidden="true"></canvas>
   </div>
   <div id="shade"></div>
-  <header>
-    <button class="brand" aria-label="Monster Energy. Back to the start"><img src="monster.svg" alt=""></button>
-    <div class="tools">
-      <button id="info" aria-haspopup="dialog" aria-controls="product">Product details <svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
-      <button id="expand" class="icon" aria-label="Full screen" title="Full screen" hidden><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
-    </div>
-  </header>
   <div id="title">
     <h1><img alt="Ultra Red White &amp; Blue Razz" src="ultra.svg"></h1>
     <p><i class="racing"></i>Zero Sugar <b></b> 473 mL</p>
@@ -45,9 +46,78 @@
     </div>
     <button id="hint"><span>Scroll down</span><svg viewBox="0 0 24 24"><path d="M12 2v20m-7-7 7 7 7-7"/></svg></button>
   </div>
-  <p class="visually-hidden" id="description">Scroll or drag the timeline to move through the film. The can turns a full circle. The camera closes in as the tab lifts. The pink-red drink fizzes as it pours into a clear glass. The can comes to rest beside the glass.</p>
+  <p class="visually-hidden" id="description">Scroll or drag the timeline to move through the film. The can turns a full circle. The camera closes in as the tab lifts. The pink-red drink fizzes as it pours into a clear glass. The can comes to rest beside the glass. Continue scrolling to explore the can and flavor.</p>
   <noscript>Enable JavaScript to play the film.</noscript>
 </main>
+<div id="run" aria-hidden="true"></div>
+<div id="road" aria-hidden="true"></div>
+<div id="encore" hidden role="region" aria-label="Explore Ultra">
+  <div id="void"></div>
+  <section id="anthem" class="scene" aria-labelledby="call">
+    <div class="orbit-bed"><img class="orbit" data-art="orbit" alt=""></div>
+    <div class="anthem-art">
+      <h2 id="call"><span>Unleash</span>
+        <svg class="brush" viewBox="0 0 328 155" role="img" aria-label="the">
+          <g fill="currentColor">
+            <path d="M8 46 4 40l6-3-7 1 17-7 36-7 21-6-5 3c42-9 89-13 121-10l-4 4 6 2-18 5 1 3-44 7 5 2-40 6C81 68 57 107 44 131l-8 12-2-2-6 6 4-12-7 9 3-9-3 1c7-25 21-58 38-88L16 57l5-5L1 55z"/>
+            <path d="M21 29Q108 6 170 7L97 17zM47 145l12-24 15-21zM89 139l6-20-4 4 30-58-3 1 14-23 19-5 10-1 1 4-11 22 40-10 27-42 23-4 7 1-3 5 5-2-19 35 13-1-9 7 3 2-14 6-29 55-13 17 4-11-11 12 1-6-8 4 8-21-3 4 14-36-48 14-22 37-7 9 2-11-12 14 2-9z"/>
+            <path d="M216 115l14-30-4 2 7-19-5-5 12-2 11-27-5-2 7-15 22-6-2 2L322 7l-6 5 7-1-14 11 6 1-39 11-11 20 37-5-7 7 4 1-12 7 10-1-43 13-9 21 64-8-14 7 13-1-19 8 7 1-62 16-15 5 3-5zM207 136Q232 123 311 113l-21 6 13 1-66 13-32 9z"/>
+          </g>
+        </svg>
+        <img class="ultra-type" data-art="type" alt="Ultra">
+      </h2>
+    </div>
+    <div class="orbit-bed near"><img class="orbit" data-art="orbit" alt=""></div>
+  </section>
+  <section id="frost" class="scene" aria-label="Nutrition">
+    <div class="freeze-art"><img data-art="skin" alt="Condensation on the silver claw and cobalt blue print"></div>
+    <div class="sugar copy">
+      <h2><span>Zero</span><span>Sugar</span></h2>
+      <p>10 calories per can</p>
+    </div>
+  </section>
+  <div class="scene" id="foil"><img data-art="shell" alt="A close look at the printed aluminum beneath beads of water"></div>
+  <section id="snap" class="scene" aria-label="Caffeine">
+    <div class="pull-art"><img data-art="press" alt="The black pull tab, red rivet and engraved aluminum lid"></div>
+    <div class="dose copy">
+      <h2><span>160<em>mg</em></span><span>Caffeine</span></h2>
+      <p>Per 16 fl oz (473 mL) can</p>
+    </div>
+  </section>
+  <section id="flavor" class="scene" aria-label="Flavor">
+    <div class="wave"><img data-art="soda" alt="Red sparkling drink with bubbles under the surface"></div>
+    <div class="taste">
+      <h2><span>Blue</span><span>Raspberry</span></h2>
+    </div>
+    <canvas id="gas" aria-hidden="true"></canvas>
+  </section>
+  <section id="edition" class="scene" aria-label="Monster Energy Ultra Red White and Blue Razz">
+    <div class="orbit-end"><img data-art="orbit" alt=""></div>
+    <h2>Razz</h2>
+    <div class="hero-can"><img data-art="hero" alt="Monster Energy Ultra Red White and Blue Razz"></div>
+    <div class="orbit-end foreground"><img data-art="orbit" alt=""></div>
+  </section>
+  <nav class="story-nav" aria-label="Explore the can">
+    <button id="return"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Film</button>
+    <div id="chapters">
+      <button aria-label="Unleash the Ultra"></button><button aria-label="Zero sugar"></button><button aria-label="Caffeine"></button><button aria-label="Flavor"></button><button aria-label="Credits"></button>
+    </div>
+    <button id="more"><span>Next</span><svg viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></button>
+  </nav>
+  <footer>
+    <div class="credit">
+      <div class="byline">
+        <span>Independent concept by</span>
+        <button id="air" aria-label="AirXcode · After credits" aria-controls="subtitles" aria-pressed="false"><strong>Air<span>X</span>code</strong></button>
+        <a href="https://github.com/Gxmrr/MonsterRazz" target="_blank" rel="noopener noreferrer" aria-label="View the project on GitHub"><svg viewBox="0 0 24 24"><path d="M4.5 19.5 19 5M6 5h13v13"/></svg></a>
+      </div>
+          <small>Not affiliated with Monster Energy.</small>
+    </div>
+    <button id="restart">Replay film <span class="circle"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.7 7M4 4v6h6"/></svg></span></button>
+    <div id="subtitles" role="status" aria-live="polite" aria-atomic="true"></div>
+  </footer>
+</div>
+
 <dialog id="product" aria-labelledby="details">
   <button class="icon" aria-label="Close" id="close" autofocus><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
   <img class="pack-wordmark" src="monster.svg" alt="Monster Energy">
@@ -60,7 +130,9 @@
     <div><dt>Caffeine</dt><dd>160 mg</dd></div>
   </dl>
   <small>Values per can, as listed on the label.</small>
+  <button id="explore">Explore the can <svg viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></button>
 </dialog>
-<script src="player.js"></script>
+<script src="encore.js?v=14b622f1c9"></script>
+<script src="player.js?v=acd67da691"></script>
 </body>
 </html>

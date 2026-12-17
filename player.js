@@ -140,7 +140,7 @@ function createDecoder(send, surface, mode) {
     const i = Math.max(1,X.findIndex(t=>t>=x));
     return Y[i-1]+(Y[i]-Y[i-1])*clamp((x-X[i-1])/(X[i]-X[i-1]));
   }
-  const length = () => Math.max(1,document.documentElement.scrollHeight-innerHeight);
+  const length = () => Math.max(1,$('#run').offsetHeight-innerHeight);
   const read = () => map(clamp(scrollY/length()),stops,frames);
   const write = value => scrollTo({top:map(clamp(value,0,419),frames,stops)*length(),behavior:'instant'});
   let mode, canvas, signal, receiver, ongoing, routes, failed, worker, current, fallback;
@@ -293,9 +293,8 @@ function createDecoder(send, surface, mode) {
     if (!dragging) seek.value = i;
     seek.setAttribute('aria-valuetext',names[c]+', frame '+(i+1)+' of 420');
     const end = i >= 419;
-    hint.classList.toggle('up',end);
-    hint.querySelector('span').textContent = end?'Back to top':i<12?'Scroll down':'Next scene';
-    hint.setAttribute('aria-label',end?'Back to top':'Next scene');
+    hint.querySelector('span').textContent = end?'Explore the can':i<12?'Scroll down':'Next scene';
+    hint.setAttribute('aria-label',end?'Explore the can':'Next scene');
     if (!playing) {
       play.querySelector('.label').textContent = end?'Replay':'Play film';
       play.setAttribute('aria-label',end?'Replay film':'Play film');
@@ -319,7 +318,7 @@ function createDecoder(send, surface, mode) {
     const next = vertical.matches?'tall':'wide';
     const changed = mode !== next;
     const rotated = mode && (changed || previousWidth !== innerWidth);
-    if (rotated || (previousLength !== length() && Math.abs(length()-previousLength)>150)) write(active);
+    if (!encore.active && (rotated || Math.abs(length()-previousLength)>150)) write(active);
     if (changed) {
       mode = next;$('#rest')?.remove();resetEngine();
       want = active = rotated ? active : read();
@@ -394,10 +393,12 @@ function createDecoder(send, surface, mode) {
   for (const event of ['pointerup','pointercancel','blur']) window.addEventListener(event,()=>{dragging=false});
   seek.addEventListener('input',()=>move(+seek.value));
   play.onclick = toggle;
-  hint.onclick = ()=>go([163,280,419,419][chapter(latest())] * (latest()===419?0:1));
-  $('.brand').onclick = ()=>go(0);
+  hint.onclick = ()=>latest()===419 ? encore.jump(0) : go([163,280,419,419][chapter(latest())]);
+  $('.brand').onclick = ()=>encore.active ? move(0) : go(0);
+  $('#explore').onclick = ()=>{card.close();pause();move(419);encore.jump(0)};
+  $('#restart').onclick = ()=>{move(0);toggle();requestAnimationFrame(()=>play.focus({preventScroll:true}))};
   document.addEventListener('keydown',e=>{
-    if (card.open || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (encore.active || card.open || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.code==='Space' && !e.target.closest('button')) {e.preventDefault();toggle();return}
     if (e.target===seek && !['End','Home'].includes(e.code)) return;
     if (['Home','End','ArrowRight','ArrowLeft'].includes(e.code)) {
