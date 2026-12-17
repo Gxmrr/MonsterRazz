@@ -1,10 +1,13 @@
 'use strict';
 // The decoder is self-contained so the same code runs as a Worker or on a legacy main thread.
-function createDecoder(send, surface, mode) {
+function createDecoder(send, surface, mode, full) {
   const ctx = surface.getContext('2d', {alpha:false});
   const cache = new Map(), busy = new Set(), compressed = new Map();
   const chunks = new Map();
-  const limit = mode === 'tall' ? 15 : 21;
+  // Keep the decoded cache within the original RGBA budget for either camera.
+  const limit = full ? (mode === 'tall' ? 7 : 9) : (mode === 'tall' ? 15 : 21);
+  const behind = full ? 2 : 4;
+  const ahead = full ? limit - behind - 1 : 10;
   let target = 0, direction = 1, drawn = -1, running = true;
   let sharp = false;
   const distance = i => Math.abs(i - target);
@@ -48,9 +51,9 @@ function createDecoder(send, surface, mode) {
     const nearest = compressed.has(target) ? target : near(compressed.keys());
     const jobs = [nearest];
     // Decode near the motion first. The back buffer keeps reversals inexpensive.
-    for (let j = 1; j <= 10; j++) {
+    for (let j = 1; j <= ahead; j++) {
       jobs.push(target + j*direction);
-      if (j <= 4) jobs.push(target - j*direction);
+      if (j <= behind) jobs.push(target - j*direction);
     }
     const preserve = new Set(jobs);
     for (const k of jobs) {
@@ -143,6 +146,14 @@ function createDecoder(send, surface, mode) {
   const length = () => Math.max(1,$('#run').offsetHeight-innerHeight);
   const read = () => map(clamp(scrollY/length()),stops,frames);
   const write = value => scrollTo({top:map(clamp(value,0,419),frames,stops)*length(),behavior:'instant'});
+  let full = false;
+  function needsFull(format) {
+    if (save || navigator.connection?.effectiveType?.includes('2g')) return false;
+    // Layout width ignores the later editorial zoom. Include display density once.
+    const physical = $('#frame').offsetWidth * (window.devicePixelRatio || 1);
+    const standard = format === 'wide' ? 1280 : 648;
+    return physical > standard * (mode===format && full ? 1 : 1.025);
+  }
   let mode, canvas, signal, receiver, ongoing, routes, failed, worker, current, fallback;
   let playing = false, active = 0, want = 0, shown = -1, expected = -1, raf = 0, tickTime;
   let preferStill = reduced.matches, dragging = false, moved = false, detailTimer, slowTimer, gliding, hideTimer;
@@ -155,7 +166,7 @@ function createDecoder(send, surface, mode) {
   const latest = () => expected < 0 ? 0 : expected;
   const closest = i => keys.reduce((a,b)=>Math.abs(i-b)<Math.abs(i-a)?b:a);
   const src = (file,variant = mode) => 'media/'+variant+'/'+file;
-  const bundle = file => document.getElementById(mode+'-'+file)?.textContent.trim();
+  const bundle = file => document.getElementById(mode+(full && file.endsWith('.bin') ? '-hd-' : '-')+file)?.textContent.trim();
   function still(i) {
     const own = signal;
     if (!i) {$('#rest')?.remove();canvas.style.opacity = '0';shown=0;stage.dataset.frame=0;return}
@@ -194,18 +205,19 @@ function createDecoder(send, surface, mode) {
     worker = null;
     if (!preferStill && !main && window.Worker && window.createImageBitmap && canvas.transferControlToOffscreen) {
       try {
-        const fn = 'const init='+createDecoder.toString()+';let receive;onmessage=({data:d})=>{if(d.surface)receive=init(m=>postMessage(m),d.surface,d.mode);else receive(d)}';
+        const fn = 'const init='+createDecoder.toString()+';let receive;onmessage=({data:d})=>{if(d.surface)receive=init(m=>postMessage(m),d.surface,d.mode,d.full);else receive(d)}';
         const url = URL.createObjectURL(new Blob([fn],{type:'text/javascript'}));
         worker = new Worker(url);URL.revokeObjectURL(url);
         const surface = canvas.transferControlToOffscreen();
-        worker.postMessage({surface,mode},[surface]);
+        worker.postMessage({surface,mode,full},[surface]);
         worker.onmessage = e => {if (!own.aborted) onPaint(e.data)};
         worker.onerror = () => {if (!own.aborted) {resetEngine(true);show(latest(),true)}};
         receiver = (msg,list=[])=>worker.postMessage(msg,list);
       } catch { resetEngine(true);return }
-    } else receiver = createDecoder(onPaint,canvas,mode);
+    } else receiver = createDecoder(onPaint,canvas,mode,full);
     stage.dataset.engine = worker?'worker':'2d';
     stage.dataset.format = mode;
+    stage.dataset.quality = full ? 'hd' : 'standard';
     if (!preferStill) fallback=false;
     shown = -1;
   }
@@ -223,7 +235,7 @@ function createDecoder(send, surface, mode) {
         own.addEventListener('abort',cancel,{once:true});
         const timeout = setTimeout(cancel,18000);
         try {
-          const r = await fetch(src(file),{signal:controller.signal});
+          const r = await fetch(src(file,full ? mode+'-hd' : mode),{signal:controller.signal});
           if (!r.ok) throw Error(file);
           if (r.body?.getReader) {
             const reader = r.body.getReader();
@@ -315,12 +327,14 @@ function createDecoder(send, surface, mode) {
   }
 
   function handleSize() {
+    density = window.devicePixelRatio;
     const next = vertical.matches?'tall':'wide';
-    const changed = mode !== next;
+    const hd = needsFull(next);
+    const changed = mode !== next || hd !== full;
     const rotated = mode && (changed || previousWidth !== innerWidth);
     if (!encore.active && (rotated || Math.abs(length()-previousLength)>150)) write(active);
     if (changed) {
-      mode = next;$('#rest')?.remove();resetEngine();
+      mode = next;full = hd;$('#rest')?.remove();resetEngine();
       want = active = rotated ? active : read();
       show(active,true);
     }
@@ -357,6 +371,8 @@ function createDecoder(send, surface, mode) {
     playing = false;reveal();play.classList.remove('playing');
     want = active;
     ui(latest());
+    clearTimeout(detailTimer);
+    detailTimer=setTimeout(()=>detail(latest()),290);
   }
   function toggle() {
     gliding = null;
@@ -427,6 +443,25 @@ function createDecoder(send, surface, mode) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();else {queue();wake()}});
   window.addEventListener('online',()=>{failed.clear();for(const [k,v] of routes)if(v==='failed')routes.delete(k);queue();show(latest(),true)});
   window.addEventListener('resize',handleSize);
+  // Moving a window to another monitor can change only its DPR.
+  function watchDensity() {
+    const query = matchMedia('(resolution: '+window.devicePixelRatio+'dppx)');
+    query.addEventListener('change',()=>{handleSize();watchDensity()},{once:true});
+  }
+  watchDensity();
+  let density = window.devicePixelRatio;
+  function checkDensity() {
+    if (density !== window.devicePixelRatio) handleSize();
+  }
+  if (window.ResizeObserver) {
+    try {
+      new ResizeObserver(checkDensity).observe($('#frame'),{box:'device-pixel-content-box'});
+    } catch {}
+  }
+  window.addEventListener('focus',checkDensity);
+  window.addEventListener('scroll',checkDensity,{passive:true});
+  window.addEventListener('pointerdown',checkDensity,{passive:true});
+  seek.addEventListener('input',checkDensity,true);
   reduced.addEventListener('change',()=>{pause();preferStill = reduced.matches;resetEngine();show(active,true)});
   segments.forEach((el,n)=>el.style.flexGrow=chapters[n+1]-chapters[n]);
   handleSize();
