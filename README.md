@@ -1,4 +1,4 @@
-# Monster Razz · Liquid Chrome
+# Monster Razz ! Liquid Chrome
 
 **[Watch the interactive film ↗](https://gxmrr.github.io/MonsterRazz/)**
 
